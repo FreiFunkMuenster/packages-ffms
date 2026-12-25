@@ -336,12 +336,13 @@ end
 store_serial(manifest.serial, location_changed or new_domain ~= nil)
 
 if new_domain then
-	-- gluon-switch-domain setzt die Domain und startet den Knoten neu, der Wechsel erfolgt beim Booten
+	-- gluon-switch-domain setzt die Domain und startet den Knoten neu, der Wechsel erfolgt beim Booten.
+	-- reboot kehrt sofort zurueck, ein Rueckgabewert von 0 bedeutet daher Erfolg.
 	log(string.format('Switching domain from "%s" to "%s"', tostring(current_domain), new_domain))
-	os.remove(MANIFEST_FILE)
-	os.remove(PID_FILE)
 	flush_log()
-	os.execute('gluon-switch-domain ' .. new_domain)
+	if os.execute('gluon-switch-domain ' .. new_domain) == 0 then
+		finish(0)
+	end
 	log('gluon-switch-domain failed')
 	finish(1)
 end
