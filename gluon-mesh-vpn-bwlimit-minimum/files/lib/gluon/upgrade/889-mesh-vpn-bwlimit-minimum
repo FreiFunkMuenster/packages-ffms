@@ -9,12 +9,14 @@ egress=$(uci -q get gluon.mesh_vpn.limit_egress)
 min_ingress=10000
 min_egress=5000
 
-# Returns true if the value is empty, not a number or below the minimum
+# Returns true if the value is empty, not a number or below the minimum.
+# The config mode stores Mbit/s * 1000, which may have decimals (e.g. 12345.6),
+# so only the integer part is compared.
 below_minimum() {
     case "$1" in
-        ''|*[!0-9]*) return 0 ;;
+        ''|.*|*.|*.*.*|*[!0-9.]*) return 0 ;;
     esac
-    [ "$1" -lt "$2" ]
+    [ "${1%%.*}" -lt "$2" ]
 }
 
 # Check and enforce minimum limits if enabled
