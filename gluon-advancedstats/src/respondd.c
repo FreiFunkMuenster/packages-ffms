@@ -70,7 +70,8 @@ static struct json_object * get_advanced_stats(void) {
 	return ret;
 
  error:
-	uci_free_context(ctx);
+	if (ctx)
+		uci_free_context(ctx);
 	json_object_object_add(ret, "store-stats", json_object_new_boolean(0));
 	return ret;
 }
